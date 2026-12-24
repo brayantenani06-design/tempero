@@ -1,0 +1,97 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tempero</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-height:100%;background:radial-gradient(ellipse at 95% 4%,#ffad73,transparent 46%),radial-gradient(ellipse at 0 75%,#b9d8a6,transparent 50%),#fff3df fixed;color:#30251e;font:16px Arial,sans-serif}
+body{margin:auto;max-width:560px;padding:26px 18px 110px;overflow-wrap:anywhere}
+header,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,b{font-family:Georgia,serif;letter-spacing:-.04em}
+h1{font-size:43px;margin:4px 0 16px}h2{font-size:26px}
+small{letter-spacing:2px;font:bold 11px Arial;text-transform:uppercase}
+button,input,textarea,nav,.glass,article{border:1px solid #fffd;background:linear-gradient(125deg,#ffffffa6,#ffffff57);backdrop-filter:blur(22px) saturate(160%);box-shadow:0 6px 22px #69321512,inset 0 1px 2px #fff8;border-radius:26px;padding:14px;font:inherit;color:inherit}
+button{font-weight:bold;cursor:pointer}button:active{transform:scale(.97)}
+input,textarea{width:100%;margin:8px 0 18px;border-radius:18px;background:#fffb}
+textarea{min-height:140px;line-height:1.5}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(92%,520px);padding:6px;border-radius:40px;background:#fff9}
+nav button{flex:1;font-size:14px;border:none;box-shadow:none;background:none;padding:15px 5px}
+.on{background:#313d28;color:white}.hot{background:linear-gradient(#ff793d,#de4214);color:white}
+.plus{font-size:32px;width:54px;height:54px;border-radius:50%;padding:0;flex:none}
+article{margin:13px 0;display:flex;align-items:center;gap:14px;padding:9px;cursor:pointer}
+img{object-fit:cover;width:88px;height:88px;border-radius:19px}
+b{display:block;font-size:22px;margin:5px 0}
+em{font:14px Arial;opacity:.8}
+.hero{height:253px;position:relative;overflow:hidden;align-items:end;color:white;padding:18px}
+.hero img,.hero:before{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+.hero:before{content:"";background:linear-gradient(transparent 28%,#160e07d9);z-index:1}
+.hero div{position:relative;z-index:2}.hero b{font-size:31px}
+.hero small{position:absolute;bottom:174px;white-space:nowrap;border:1px solid #fff9;padding:9px 13px;background:#23170455;backdrop-filter:blur(16px);border-radius:30px}
+p{white-space:pre-wrap;line-height:1.6}label{font-weight:bold}
+#status{font-size:13px;margin:4px 2px 16px;color:#5b503f}
+.cover{width:100%;height:215px;border-radius:28px}
+</style>
+<main></main>
+<script>
+const main=document.querySelector('main'), owner='brayantenani06-design',repo=owner+'/tempero',url='https://github.com/'+repo+'/issues'
+const pics=['1473093295043-cdd812d0e601','1567620905732-2d1ec7ab7445','1512621776951-a57141f2eefd']
+const demo=[
+['Massa ao pesto','20 min · 2 porções','200 g de penne\n1 xícara de manjericão\n4 colheres de azeite\n1 dente de alho\n30 g de parmesão\nSal a gosto','Cozinhe a massa em água salgada conforme a embalagem. Reserve um pouco da água.\n\nTriture o manjericão com alho, azeite e queijo. Misture à massa escorrida fora do fogo e ajuste a textura com a água reservada.'],
+['Panquecas de mel','15 min · 6 unidades','1 ovo\n1 xícara de farinha\n¾ de xícara de leite\n1 colher de chá de fermento\nManteiga e mel','Misture o ovo, o leite e a farinha. Incorpore o fermento. Doure pequenas porções em frigideira untada dos dois lados até cozinhar o centro. Sirva com mel.'],
+['Salada da horta','10 min · 2 porções','2 xícaras de folhas lavadas\n1 cenoura ralada\n1 pepino fatiado\n½ limão\nAzeite e sal','Misture os vegetais. Bata o limão com azeite e sal e tempere na hora de servir.']
+].map(([name,time,ing,prep],pic)=>({name,time,ing,prep,pic}))
+let drafts=JSON.parse(localStorage.notes||'[]'),feed=JSON.parse(localStorage.feed||'[]'),local=false,rows=[],mode='',state='Atualizando…'
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+const photo=r=>pics[r.pic]?'<img alt="" src="'+pics[r.pic]+'.jpg">':''
+function home(l=local){
+ mode='home';local=l;scrollTo(0,0)
+ main.innerHTML='<header><div><small>Tempero / Caderno</small><h1>'+(l?'Rascunhos':'Receitas')+'</h1></div><button class="plus" aria-label="Atualizar" onclick="sync()">↻</button></header><input type=search placeholder="Buscar receita ou ingrediente" oninput="renderRows()"><div id=status></div><section></section><nav><button onclick="home(false)" class="'+(!l?'on':'')+'">Públicas</button><button class="hot plus" aria-label="Nova receita" onclick="edit()">+</button><button onclick="home(true)" class="'+(l?'on':'')+'">Rascunhos</button></nav>'
+ renderRows()
+}
+function renderRows(){
+ const q=document.querySelector('input').value.toLowerCase()
+ document.querySelector('#status').textContent=local?'Salvos apenas neste aparelho':state
+ rows=(local?drafts:feed.concat(demo)).filter(r=>(r.name+' '+r.ing).toLowerCase().includes(q))
+ document.querySelector('section').innerHTML=rows.map((r,i)=>'<article onclick="detail('+i+')" class="'+(!i&&photo(r)?'hero':'')+'">'+photo(r)+'<div><small>'+(local?'Rascunho':r.number?'Publicada':'Exemplo')+'</small><b>'+esc(r.name)+'</b><em>'+esc(r.time)+'</em></div></article>').join('')||'<p>'+(q?'Nenhuma receita encontrada.':'Toque em + para escrever sua primeira receita.')+'</p>'
+}
+async function sync(){
+ state='Atualizando…';if(mode==='home')renderRows()
+ try{
+ let all=[]
+ for(let page=1;;page++){
+ let res=await fetch('https://api.github.com/repos/'+repo+'/issues?creator='+owner+'&per_page=100&page='+page)
+ if(!res.ok)throw Error()
+ let items=await res.json()
+ for(let x of items){
+ if(x.user.login!==owner||x.pull_request)continue
+ let match=(x.body||'').replace(/\r/g,'').match(/^Tempero · (.*?)\n+## Ingredientes\n([\s\S]+?)\n+## Modo de preparo\n([\s\S]+)/)
+ if(match)all.push({name:x.title,time:match[1],ing:match[2],prep:match[3],number:x.number})
+ }
+ if(items.length<100)break
+ }
+ localStorage.feed=JSON.stringify(all);feed=all;state=all.length+' publicadas · 3 exemplos'
+ }catch(e){state='Mural indisponível · mostrando receitas salvas e exemplos'}
+ if(mode==='home')renderRows()
+}
+function detail(i){
+ mode='detail';let r=rows[i];scrollTo(0,0)
+ main.innerHTML='<header><button onclick="home()">‹ Voltar</button><button id=share>Compartilhar</button></header><h1 style="margin-top:24px">'+esc(r.name)+'</h1><p>'+esc(r.time)+'</p>'+photo(r).replace('<img','<img class=cover')+'<div class=glass><h2>Ingredientes</h2><p>'+esc(r.ing)+'</p><h2>Modo de preparo</h2><p>'+esc(r.prep)+'</p></div><br>'
+ document.querySelector('#share').onclick=()=>{let t=[r.name,r.time,r.ing,r.prep,r.number?url+'/'+r.number:''].join('\n\n');if(window.Phone)Phone.send(t);else prompt('Copie a receita',t)}
+ if(local){
+ main.insertAdjacentHTML('beforeend','<aside><button id=modify>Editar</button><button id=del>Excluir</button><button class=hot id=pub>Publicar</button></aside><p>Confirme no GitHub como '+owner+'. O rascunho permanece aqui. Para atualizar uma publicação, edite a issue original.</p>')
+ document.querySelector('#modify').onclick=()=>edit(r)
+ document.querySelector('#del').onclick=()=>{if(confirm('Excluir este rascunho?')){drafts.splice(drafts.indexOf(r),1);save();home()}}
+ document.querySelector('#pub').onclick=()=>location.href=url+'/new?title='+encodeURIComponent(r.name)+'&body='+encodeURIComponent('Tempero · '+r.time+'\n\n## Ingredientes\n'+r.ing+'\n\n## Modo de preparo\n'+r.prep)
+ }else if(r.number)main.insertAdjacentHTML('beforeend','<a href="'+url+'/'+r.number+'">Ver no GitHub</a>')
+}
+function save(){localStorage.notes=JSON.stringify(drafts)}
+function edit(r={}){
+ mode='edit';scrollTo(0,0)
+ main.innerHTML='<button onclick="backApp()">‹ Voltar</button><h1>Receita</h1><form><label>Nome<input required maxlength=120 name=title></label><label>Tempo e rendimento<input placeholder="30 min · 4 porções" name=time></label><label>Ingredientes<textarea required name=ing placeholder="Um por linha"></textarea></label><label>Modo de preparo<textarea required name=prep></textarea></label><button class=hot>Salvar rascunho</button></form>'
+ let f=document.forms[0],a=f.elements
+ a.title.value=r.name||'';for(let k of ['time','ing','prep'])a[k].value=r[k]||''
+ f.onsubmit=e=>{e.preventDefault();let obj={name:a.title.value.trim(),time:a.time.value.trim()||'Receita caseira',ing:a.ing.value.trim(),prep:a.prep.value.trim()}
+ if(!obj.name||!obj.ing||!obj.prep)return alert('Preencha nome, ingredientes e preparo.')
+ if(drafts.includes(r))drafts.splice(drafts.indexOf(r),1)
+ drafts.unshift(obj);save();home(true);detail(0)}
+}
+function backApp(){if(mode==='edit'&&!confirm('Descartar alterações?'))return;if(mode==='home'&&!local){if(window.Phone)Phone.closeApp();return}home(mode==='home'?false:local)}
+home();sync()
+</script></html>
